@@ -1,0 +1,25 @@
+<section id="skills" class="section skills">
+    <div class="container">
+        <h2 class="section-title">Skills & Expertise</h2>
+
+        <div class="category-filter">
+            <button *ngFor="let category of categories" class="category-btn"
+                [class.active]="selectedCategory === category" (click)="selectCategory(category)">
+                {{ category }}
+            </button>
+        </div>
+
+        <div class="skills-grid">
+            <div *ngFor="let skill of filteredSkills" class="skill-card glass-card">
+                <div class="skill-icon">{{ skill.icon }}</div>
+                <h3 class="skill-name">{{ skill.name }}</h3>
+                <div class="skill-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" [style.width.%]="skill.level"></div>
+                    </div>
+                    <span class="skill-level">{{ skill.level }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

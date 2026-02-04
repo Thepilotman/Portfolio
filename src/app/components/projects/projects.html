@@ -1,0 +1,38 @@
+<section id="projects" class="section projects">
+    <div class="container">
+        <h2 class="section-title">Featured Projects</h2>
+        <p class="section-subtitle">Showcasing my latest AI & Machine Learning projects</p>
+
+        <div class="projects-grid">
+            <div *ngFor="let project of projects" class="project-card glass-card" [class.featured]="project.featured">
+                <div class="project-image">
+                    <div class="image-placeholder" [attr.data-type]="project.image">
+                        <span class="placeholder-icon">🤖</span>
+                    </div>
+                    <div class="project-overlay">
+                        <div class="project-links">
+                            <a *ngIf="project.demoLink" [href]="project.demoLink" class="project-link" target="_blank">
+                                <span>Live Demo</span>
+                            </a>
+                            <a *ngIf="project.githubLink" [href]="project.githubLink" class="project-link"
+                                target="_blank">
+                                <span>GitHub</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-content">
+                    <h3 class="project-title">{{ project.title }}</h3>
+                    <p class="project-description">{{ project.description }}</p>
+
+                    <div class="project-tags">
+                        <span *ngFor="let tag of project.tags" class="project-tag">
+                            {{ tag }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

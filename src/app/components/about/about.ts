@@ -1,0 +1,19 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-about',
+  imports: [CommonModule],
+  templateUrl: './about.html',
+  styleUrl: './about.scss'
+})
+export class AboutComponent {
+  skills = [
+    'Machine Learning',
+    'Deep Learning',
+    'Natural Language Processing',
+    'Computer Vision',
+    'TensorFlow & PyTorch',
+    'Neural Networks'
+  ];
+}

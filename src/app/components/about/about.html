@@ -1,0 +1,41 @@
+<section id="about" class="section about">
+    <div class="container">
+        <h2 class="section-title">About Me</h2>
+
+        <div class="about-content">
+            <div class="about-text glass-card">
+                <h3>Passionate AI Engineer</h3>
+                <p>
+                    I'm an AI Engineer with a passion for creating intelligent systems that solve real-world problems.
+                    With expertise in machine learning, deep learning, and neural networks, I transform complex data
+                    into actionable insights.
+                </p>
+                <p>
+                    My journey in AI started with a fascination for how machines can learn and adapt. Today, I
+                    specialize
+                    in building cutting-edge AI solutions that push the boundaries of what's possible, from computer
+                    vision
+                    systems to natural language processing applications.
+                </p>
+                <p>
+                    When I'm not training models or optimizing algorithms, you'll find me exploring the latest research
+                    papers, contributing to open-source projects, or sharing knowledge with the AI community.
+                </p>
+
+                <div class="skills-tags">
+                    <span *ngFor="let skill of skills" class="skill-tag">
+                        {{ skill }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="about-visual">
+                <div class="neural-network">
+                    <div class="network-layer" *ngFor="let layer of [1,2,3,4]">
+                        <div class="neuron" *ngFor="let neuron of [1,2,3,4,5]"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

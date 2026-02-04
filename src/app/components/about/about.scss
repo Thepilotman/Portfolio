@@ -1,0 +1,154 @@
+.about {
+    background: linear-gradient(180deg, var(--color-deep-space) 0%, var(--color-midnight) 100%);
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: var(--space-3xl);
+    position: relative;
+
+    &::after {
+        content: '';
+        display: block;
+        width: 100px;
+        height: 4px;
+        background: var(--gradient-cyber);
+        margin: var(--space-md) auto 0;
+        border-radius: 2px;
+    }
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3xl);
+    align-items: center;
+}
+
+.about-text {
+    h3 {
+        color: var(--color-neon-cyan);
+        margin-bottom: var(--space-md);
+    }
+
+    p {
+        margin-bottom: var(--space-md);
+        line-height: 1.8;
+    }
+}
+
+.skills-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+}
+
+.skill-tag {
+    padding: var(--space-xs) var(--space-md);
+    background: rgba(0, 243, 255, 0.1);
+    border: 1px solid var(--color-neon-cyan);
+    border-radius: var(--radius-sm);
+    color: var(--color-neon-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    transition: all var(--transition-normal);
+
+    &:hover {
+        background: rgba(0, 243, 255, 0.2);
+        box-shadow: var(--glow-cyan);
+        transform: translateY(-2px);
+    }
+}
+
+.about-visual {
+    position: relative;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.neural-network {
+    display: flex;
+    gap: 80px;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.network-layer {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.neuron {
+    width: 20px;
+    height: 20px;
+    background: var(--gradient-cyber);
+    border-radius: 50%;
+    box-shadow: var(--glow-cyan);
+    animation: pulse-glow 2s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.1s);
+    position: relative;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 100%;
+        width: 80px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--color-neon-cyan), transparent);
+        transform: translateY(-50%);
+        opacity: 0.3;
+    }
+
+    &:nth-child(1) {
+        --i: 1;
+    }
+
+    &:nth-child(2) {
+        --i: 2;
+    }
+
+    &:nth-child(3) {
+        --i: 3;
+    }
+
+    &:nth-child(4) {
+        --i: 4;
+    }
+
+    &:nth-child(5) {
+        --i: 5;
+    }
+}
+
+.network-layer:last-child .neuron::before {
+    display: none;
+}
+
+@media (max-width: 968px) {
+    .about-content {
+        grid-template-columns: 1fr;
+        gap: var(--space-2xl);
+    }
+
+    .neural-network {
+        gap: 40px;
+        transform: scale(0.8);
+    }
+}
+
+@media (max-width: 768px) {
+    .neural-network {
+        gap: 30px;
+        transform: scale(0.6);
+    }
+
+    .neuron::before {
+        width: 40px;
+    }
+}

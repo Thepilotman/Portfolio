@@ -1,0 +1,20 @@
+<nav class="navbar" [class.scrolled]="isScrolled">
+    <div class="container navbar-container">
+        <a href="#home" class="logo" (click)="scrollToSection($event, '#home')">
+            <span class="logo-text">&lt;</span>
+            <span class="logo-name">AI Engineer</span>
+            <span class="logo-text">/&gt;</span>
+        </a>
+
+        <div class="nav-links" [class.mobile-open]="isMobileMenuOpen">
+            <a *ngFor="let link of navLinks" [href]="link.href" class="nav-link"
+                (click)="scrollToSection($event, link.href)">
+                {{ link.label }}
+            </a>
+        </div>
+
+        <button class="mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Toggle menu">
+            <span class="hamburger" [class.open]="isMobileMenuOpen"></span>
+        </button>
+    </div>
+</nav>
