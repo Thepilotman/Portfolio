@@ -1,47 +1,52 @@
 <section id="home" class="hero">
-    <canvas #canvas class="hero-canvas"></canvas>
+  <canvas #canvas class="hero-canvas"></canvas>
 
-    <div class="hero-content">
-        <div class="hero-text">
-            <p class="hero-greeting">Hello, I'm</p>
-            <h1 class="hero-title">
-                <span class="title-line">Chintan Shetty</span>
-                <span class="title-line gradient-text">AI Engineer</span>
-            </h1>
-            <p class="hero-description">
-                Building intelligent systems that push the boundaries of what's possible.
-                Specializing in Machine Learning, Deep Learning, and cutting-edge AI solutions.
-            </p>
-            <div class="hero-buttons">
-                <button class="btn-neon" (click)="scrollToProjects()">
-                    View My Work
-                </button>
-                <a href="#contact" class="btn-outline">
-                    Get In Touch
-                </a>
-            </div>
-        </div>
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        <span class="eyebrow-label">hello, I'm</span>
+      </div>
 
-        <div class="hero-stats">
-            <div class="stat-item">
-                <span class="stat-number glow-text">1</span>
-                <span class="stat-label">Years Experience</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number glow-text">50+</span>
-                <span class="stat-label">Projects Completed</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-number glow-text">100%</span>
-                <span class="stat-label">Client Satisfaction</span>
-            </div>
-        </div>
+      <h1 class="hero-title">
+        <span class="title-line">Chintan Shetty</span>
+        <span class="title-line title-accent">AI Engineer</span>
+      </h1>
+
+      <p class="hero-description">
+        Building intelligent systems that push the boundaries of what's possible.
+        Specializing in machine learning, deep learning, and cutting-edge AI solutions.
+      </p>
+
+      <div class="hero-buttons">
+        <button class="btn btn-primary" (click)="scrollToProjects()">
+          View my work
+          <span class="btn-arrow">→</span>
+        </button>
+        <a href="#contact" class="btn btn-secondary">Get in touch</a>
+      </div>
     </div>
 
-    <div class="scroll-indicator">
-        <div class="mouse">
-            <div class="wheel"></div>
-        </div>
-        <p>Scroll Down</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-number">01</span>
+        <span class="stat-label">Years experience</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number">50<span class="stat-plus">+</span></span>
+        <span class="stat-label">Projects completed</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-number">100<span class="stat-plus">%</span></span>
+        <span class="stat-label">Client satisfaction</span>
+      </div>
     </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span class="scroll-label">scroll</span>
+    <div class="scroll-line"><div class="scroll-dot"></div></div>
+  </div>
 </section>

@@ -1,167 +1,167 @@
 .navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    padding: 1.5rem 0;
-    z-index: 1000;
-    transition: all 0.3s ease;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.5rem 0;
+  z-index: 1000;
+  transition: all var(--transition-normal);
 
-    &.scrolled {
-        background: var(--glass-bg);
-        backdrop-filter: blur(var(--glass-blur));
-        -webkit-backdrop-filter: blur(var(--glass-blur));
-        border-bottom: 1px solid var(--glass-border);
-        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
-        padding: 1rem 0;
-    }
+  &.scrolled {
+    background: rgba(11, 14, 20, 0.75);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+    padding: 1rem 0;
+  }
 }
 
 .navbar-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .logo {
-    font-family: var(--font-heading);
-    font-size: 1.5rem;
-    font-weight: 700;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    transition: all var(--transition-normal);
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: transform var(--transition-normal);
 
-    &:hover {
-        transform: scale(1.05);
-    }
+  &:hover {
+    transform: scale(1.05);
+  }
 
-    .logo-text {
-        color: var(--color-neon-cyan);
-        text-shadow: var(--glow-cyan);
-    }
+  .logo-text {
+    color: var(--accent-data);
+    text-shadow: var(--glow-data);
+  }
 
-    .logo-name {
-        background: var(--gradient-cyber);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+  .logo-name {
+    background: var(--gradient-signal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Fallback so the name never disappears if gradient/clip is unsupported */
+    @supports not (background-clip: text) {
+      color: var(--ink-1);
     }
+  }
 }
 
 .nav-links {
-    display: flex;
-    gap: 2rem;
-    align-items: center;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
 }
 
 .nav-link {
-    position: relative;
-    font-family: var(--font-heading);
-    font-size: 0.9rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--color-holographic-silver);
-    text-decoration: none;
-    padding: 0.5rem 0;
-    transition: all var(--transition-normal);
+  position: relative;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  text-decoration: none;
+  padding: 0.5rem 0;
+  transition: color var(--transition-normal);
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--gradient-signal);
+    transition: width var(--transition-normal);
+  }
+
+  &:hover,
+  &.active {
+    color: var(--ink-1);
 
     &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background: var(--gradient-cyber);
-        transition: width var(--transition-normal);
+      width: 100%;
     }
-
-    &:hover {
-        color: var(--color-neon-cyan);
-
-        &::after {
-            width: 100%;
-        }
-    }
+  }
 }
 
 .mobile-menu-btn {
-    display: none;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0.5rem;
-    z-index: 1001;
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  z-index: 1001;
 }
 
 .hamburger {
-    position: relative;
-    display: block;
-    width: 30px;
-    height: 2px;
-    background: var(--color-neon-cyan);
-    transition: all var(--transition-normal);
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 2px;
+  background: var(--accent-data);
+  transition: all var(--transition-normal);
 
-    &::before,
-    &::after {
-        content: '';
-        position: absolute;
-        width: 30px;
-        height: 2px;
-        background: var(--color-neon-cyan);
-        transition: all var(--transition-normal);
-    }
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 26px;
+    height: 2px;
+    background: var(--accent-data);
+    transition: all var(--transition-normal);
+  }
+
+  &::before { top: -8px; }
+  &::after  { bottom: -8px; }
+
+  &.open {
+    background: transparent;
 
     &::before {
-        top: -8px;
+      top: 0;
+      transform: rotate(45deg);
     }
 
     &::after {
-        bottom: -8px;
+      bottom: 0;
+      transform: rotate(-45deg);
     }
-
-    &.open {
-        background: transparent;
-
-        &::before {
-            top: 0;
-            transform: rotate(45deg);
-        }
-
-        &::after {
-            bottom: 0;
-            transform: rotate(-45deg);
-        }
-    }
+  }
 }
 
 @media (max-width: 768px) {
-    .mobile-menu-btn {
-        display: block;
-    }
+  .mobile-menu-btn {
+    display: block;
+  }
 
-    .nav-links {
-        position: fixed;
-        top: 0;
-        right: -100%;
-        width: 70%;
-        height: 100vh;
-        background: var(--color-dark-void);
-        flex-direction: column;
-        justify-content: center;
-        gap: 2rem;
-        transition: right var(--transition-normal);
-        border-left: 1px solid var(--glass-border);
+  .nav-links {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 70%;
+    height: 100vh;
+    background: var(--color-deep-space);
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    transition: right var(--transition-normal);
+    border-left: 1px solid var(--glass-border);
 
-        &.mobile-open {
-            right: 0;
-        }
+    &.mobile-open {
+      right: 0;
     }
+  }
 
-    .nav-link {
-        font-size: 1.2rem;
-    }
+  .nav-link {
+    font-size: 1.1rem;
+  }
 }

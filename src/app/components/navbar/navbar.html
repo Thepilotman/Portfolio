@@ -3,7 +3,7 @@
         <a href="#home" class="logo" (click)="scrollToSection($event, '#home')">
             <span class="logo-text">&lt;</span>
             <span class="logo-name">AI Engineer</span>
-            <span class="logo-text">/&gt;</span>
+            <span class="logo-text">&gt;</span>
         </a>
 
         <div class="nav-links" [class.mobile-open]="isMobileMenuOpen">
@@ -13,7 +13,7 @@
             </a>
         </div>
 
-        <button class="mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Toggle menu">
+        <button class="mobile-menu-btn" (click)="toggleMobileMenu()" aria-label="Toggle menu" [attr.aria-expanded]="isMobileMenuOpen">
             <span class="hamburger" [class.open]="isMobileMenuOpen"></span>
         </button>
     </div>

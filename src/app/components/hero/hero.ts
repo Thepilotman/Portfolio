@@ -1,235 +1,201 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import * as THREE from 'three';
+import { Component, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+
+interface SignalNode {
+  x: number;
+  y: number;
+  baseOpacity: number;
+  phase: number;
+}
+
+interface SignalPulse {
+  from: SignalNode;
+  to: SignalNode;
+  progress: number;
+  speed: number;
+}
 
 @Component({
   selector: 'app-hero',
-  imports: [CommonModule],
   templateUrl: './hero.html',
   styleUrl: './hero.scss'
 })
-export class HeroComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild('canvas', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+export class HeroComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('canvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
-  private scene!: THREE.Scene;
-  private camera!: THREE.PerspectiveCamera;
-  private renderer!: THREE.WebGLRenderer;
-  private dnaGroup!: THREE.Group;
-  private animationId: number = 0;
-  private mouseX: number = 0;
-  private mouseY: number = 0;
+  private ctx!: CanvasRenderingContext2D;
+  private nodes: SignalNode[] = [];
+  private pulses: SignalPulse[] = [];
+  private animationId = 0;
+  private mouseX = 0;
+  private mouseY = 0;
+  private pulseTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  ngOnInit() { }
+  private readonly gridSpacing = 90;
+  private readonly maxLinkDist = 160;
+  private readonly nodeColor = '108, 123, 255';
+  private readonly pulseColor = '62, 214, 196';
 
-  ngAfterViewInit() {
-    this.initThree();
-    this.createDNAHelix();
-    this.animate();
-    this.addEventListeners();
-  }
+  private readonly reduceMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  ngOnDestroy() {
-    if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
-    }
-    if (this.renderer) {
-      this.renderer.dispose();
-    }
-    window.removeEventListener('resize', this.onWindowResize.bind(this));
-    window.removeEventListener('mousemove', this.onMouseMove.bind(this));
-  }
+  private resizeObserver!: ResizeObserver;
 
-  private initThree() {
+  ngAfterViewInit(): void {
     const canvas = this.canvasRef.nativeElement;
+    this.ctx = canvas.getContext('2d')!;
 
-    this.scene = new THREE.Scene();
-    this.scene.background = null;
-
-    this.camera = new THREE.PerspectiveCamera(
-      75,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      1000
-    );
-    this.camera.position.z = 4;
-
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: canvas,
-      alpha: true,
-      antialias: true
+    this.resizeObserver = new ResizeObserver(() => {
+      this.resize();
+      this.buildGrid();
     });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.resizeObserver.observe(canvas);
+
+    if (this.reduceMotion) {
+      // Draw a single static frame and skip the animation loop / pulses entirely
+      this.resize();
+      this.buildGrid();
+      this.drawStaticFrame();
+      return;
+    }
+
+    window.addEventListener('mousemove', this.onMouseMove);
+    this.animate();
+    this.scheduleNextPulse();
   }
 
-  private createDNAHelix() {
-    this.dnaGroup = new THREE.Group();
-
-    const helixRadius = 1.5;
-    const helixHeight = 8;
-    const turns = 3;
-    const pointsPerTurn = 50;
-    const totalPoints = pointsPerTurn * turns;
-
-    // Create the two helical strands
-    const strand1Geometry = new THREE.BufferGeometry();
-    const strand2Geometry = new THREE.BufferGeometry();
-    const positions1: number[] = [];
-    const positions2: number[] = [];
-
-    for (let i = 0; i < totalPoints; i++) {
-      const t = i / totalPoints;
-      const angle = t * turns * Math.PI * 2;
-      const y = (t - 0.5) * helixHeight;
-
-      // Strand 1
-      const x1 = Math.cos(angle) * helixRadius;
-      const z1 = Math.sin(angle) * helixRadius;
-      positions1.push(x1, y, z1);
-
-      // Strand 2 (opposite side)
-      const x2 = Math.cos(angle + Math.PI) * helixRadius;
-      const z2 = Math.sin(angle + Math.PI) * helixRadius;
-      positions2.push(x2, y, z2);
-    }
-
-    strand1Geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions1), 3));
-    strand2Geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions2), 3));
-
-    const strandMaterial = new THREE.LineBasicMaterial({
-      color: 0x00f3ff,
-      linewidth: 3,
-      transparent: true,
-      opacity: 0.9
-    });
-
-    const strand1 = new THREE.Line(strand1Geometry, strandMaterial);
-    const strand2 = new THREE.Line(strand2Geometry, strandMaterial);
-
-    this.dnaGroup.add(strand1);
-    this.dnaGroup.add(strand2);
-
-    // Create connecting bridges
-    const bridgeGeometry = new THREE.BufferGeometry();
-    const bridgePositions: number[] = [];
-
-    for (let i = 0; i < totalPoints; i += 5) {
-      const t = i / totalPoints;
-      const angle = t * turns * Math.PI * 2;
-      const y = (t - 0.5) * helixHeight;
-
-      const x1 = Math.cos(angle) * helixRadius;
-      const z1 = Math.sin(angle) * helixRadius;
-
-      const x2 = Math.cos(angle + Math.PI) * helixRadius;
-      const z2 = Math.sin(angle + Math.PI) * helixRadius;
-
-      bridgePositions.push(x1, y, z1, x2, y, z2);
-    }
-
-    bridgeGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bridgePositions), 3));
-
-    const bridgeMaterial = new THREE.LineBasicMaterial({
-      color: 0xff00ff,
-      transparent: true,
-      opacity: 0.6
-    });
-
-    const bridges = new THREE.LineSegments(bridgeGeometry, bridgeMaterial);
-    this.dnaGroup.add(bridges);
-
-    // Create glowing spheres at strand points
-    const sphereGeometry = new THREE.IcosahedronGeometry(0.08, 2);
-    const sphereMaterial1 = new THREE.MeshStandardMaterial({
-      color: 0x00f3ff,
-      emissive: 0x00f3ff,
-      emissiveIntensity: 0.6,
-      metalness: 0.6,
-      roughness: 0.4
-    });
-
-    const sphereMaterial2 = new THREE.MeshStandardMaterial({
-      color: 0xff00ff,
-      emissive: 0xff00ff,
-      emissiveIntensity: 0.6,
-      metalness: 0.6,
-      roughness: 0.4
-    });
-
-    for (let i = 0; i < totalPoints; i += 8) {
-      const t = i / totalPoints;
-      const angle = t * turns * Math.PI * 2;
-      const y = (t - 0.5) * helixHeight;
-
-      // Spheres on strand 1
-      const sphere1 = new THREE.Mesh(sphereGeometry, sphereMaterial1);
-      sphere1.position.set(
-        Math.cos(angle) * helixRadius,
-        y,
-        Math.sin(angle) * helixRadius
-      );
-      this.dnaGroup.add(sphere1);
-
-      // Spheres on strand 2
-      const sphere2 = new THREE.Mesh(sphereGeometry, sphereMaterial2);
-      sphere2.position.set(
-        Math.cos(angle + Math.PI) * helixRadius,
-        y,
-        Math.sin(angle + Math.PI) * helixRadius
-      );
-      this.dnaGroup.add(sphere2);
-    }
-
-    this.scene.add(this.dnaGroup);
-
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-    this.scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(0x00f3ff, 0.6);
-    directionalLight.position.set(5, 5, 5);
-    this.scene.add(directionalLight);
-
-    const pointLight = new THREE.PointLight(0xff00ff, 0.5);
-    pointLight.position.set(-5, 0, 5);
-    this.scene.add(pointLight);
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.animationId);
+    if (this.pulseTimeout) clearTimeout(this.pulseTimeout);
+    this.resizeObserver?.disconnect();
+    window.removeEventListener('mousemove', this.onMouseMove);
   }
 
-  private animate = () => {
+  scrollToProjects(): void {
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  private onMouseMove = (e: MouseEvent): void => {
+    this.mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    this.mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  };
+
+  private resize(): void {
+    const canvas = this.canvasRef.nativeElement;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+
+  private buildGrid(): void {
+    const canvas = this.canvasRef.nativeElement;
+    this.nodes = [];
+    const cols = Math.ceil(canvas.width / this.gridSpacing) + 1;
+    const rows = Math.ceil(canvas.height / this.gridSpacing) + 1;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const offset = r % 2 === 0 ? 0 : this.gridSpacing / 2;
+        this.nodes.push({
+          x: c * this.gridSpacing + offset,
+          y: r * this.gridSpacing,
+          baseOpacity: 0.15 + Math.random() * 0.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+  }
+
+  private scheduleNextPulse(): void {
+    const delay = 1800 + Math.random() * 2200;
+    this.pulseTimeout = setTimeout(() => {
+      this.spawnPulse();
+      this.scheduleNextPulse();
+    }, delay);
+  }
+
+  private spawnPulse(): void {
+    if (this.nodes.length < 2) return;
+    const from = this.nodes[Math.floor(Math.random() * this.nodes.length)];
+
+    const nearby = this.nodes.filter(n => {
+      if (n === from) return false;
+      const dx = n.x - from.x;
+      const dy = n.y - from.y;
+      return Math.sqrt(dx * dx + dy * dy) < this.maxLinkDist;
+    });
+
+    if (nearby.length === 0) return;
+    const to = nearby[Math.floor(Math.random() * nearby.length)];
+
+    this.pulses.push({ from, to, progress: 0, speed: 0.012 + Math.random() * 0.008 });
+  }
+
+  private drawStaticFrame(): void {
+    const canvas = this.canvasRef.nativeElement;
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const node of this.nodes) {
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.nodeColor}, ${node.baseOpacity})`;
+      ctx.fill();
+    }
+  }
+
+  private animate = (): void => {
+    const canvas = this.canvasRef.nativeElement;
+    const ctx = this.ctx;
+    const time = performance.now() / 1000;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const shiftX = this.mouseX * 8;
+    const shiftY = this.mouseY * 8;
+
+    ctx.save();
+    ctx.translate(shiftX, shiftY);
+
+    for (const node of this.nodes) {
+      const pulse = Math.sin(time * 0.6 + node.phase) * 0.5 + 0.5;
+      const opacity = node.baseOpacity + pulse * 0.15;
+
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.nodeColor}, ${opacity})`;
+      ctx.fill();
+    }
+
+    for (let i = this.pulses.length - 1; i >= 0; i--) {
+      const p = this.pulses[i];
+      p.progress += p.speed;
+
+      if (p.progress >= 1) {
+        this.pulses.splice(i, 1);
+        continue;
+      }
+
+      const x = p.from.x + (p.to.x - p.from.x) * p.progress;
+      const y = p.from.y + (p.to.y - p.from.y) * p.progress;
+      const fade = Math.sin(p.progress * Math.PI);
+
+      ctx.beginPath();
+      ctx.moveTo(p.from.x, p.from.y);
+      ctx.lineTo(p.to.x, p.to.y);
+      ctx.strokeStyle = `rgba(${this.pulseColor}, ${fade * 0.25})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.pulseColor}, ${fade})`;
+      ctx.shadowColor = `rgba(${this.pulseColor}, ${fade})`;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.restore();
     this.animationId = requestAnimationFrame(this.animate);
-
-    // Rotate the DNA helix
-    this.dnaGroup.rotation.z += 0.005;
-    this.dnaGroup.rotation.x += 0.001;
-
-    // Mouse interaction
-    this.dnaGroup.rotation.y += this.mouseX * 0.00001;
-
-    // Gentle bobbing motion
-    this.dnaGroup.position.y = Math.sin(Date.now() * 0.0005) * 0.3;
-
-    this.renderer.render(this.scene, this.camera);
-  }
-
-  private addEventListeners() {
-    window.addEventListener('resize', this.onWindowResize.bind(this));
-    window.addEventListener('mousemove', this.onMouseMove.bind(this));
-  }
-
-  private onWindowResize() {
-    this.camera.aspect = window.innerWidth / window.innerHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-  }
-
-  private onMouseMove(event: MouseEvent) {
-    this.mouseX = event.clientX - window.innerWidth / 2;
-  }
-
-  scrollToProjects() {
-    const element = document.querySelector('#projects');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  }
+  };
 }

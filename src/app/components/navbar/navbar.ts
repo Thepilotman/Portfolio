@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss'
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   isScrolled = false;
   isMobileMenuOpen = false;
 
@@ -18,6 +18,11 @@ export class NavbarComponent {
     { label: 'Projects', href: '#projects' },
     { label: 'Contact', href: '#contact' }
   ];
+
+  ngOnInit(): void {
+    // Handle the case where the page loads already scrolled (e.g. anchor link, refresh)
+    this.isScrolled = window.scrollY > 50;
+  }
 
   @HostListener('window:scroll', [])
   onWindowScroll() {
