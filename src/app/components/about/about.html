@@ -29,12 +29,27 @@
                 </div>
             </div>
 
-            <div class="about-visual">
-                <div class="neural-network">
-                    <div class="network-layer" *ngFor="let layer of [1,2,3,4]">
-                        <div class="neuron" *ngFor="let neuron of [1,2,3,4,5]"></div>
-                    </div>
-                </div>
+            <div class="about-visual" #visualContainer>
+                <svg
+                    class="network-svg"
+                    [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+                    preserveAspectRatio="xMidYMid meet"
+                    aria-hidden="true"
+                >
+                    <line
+                        *ngFor="let c of connections"
+                        [attr.x1]="c.x1" [attr.y1]="c.y1"
+                        [attr.x2]="c.x2" [attr.y2]="c.y2"
+                        class="network-line"
+                    ></line>
+
+                    <circle
+                        *ngFor="let n of flatNodes"
+                        [attr.cx]="n.x" [attr.cy]="n.y" r="6"
+                        class="network-node"
+                        [style.animation-delay.s]="n.delay"
+                    ></circle>
+                </svg>
             </div>
         </div>
     </div>

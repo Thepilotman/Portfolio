@@ -3,16 +3,12 @@
 }
 
 .section-title {
-    text-align: center;
-    margin-bottom: var(--space-3xl);
-    position: relative;
-
     &::after {
         content: '';
         display: block;
         width: 100px;
         height: 4px;
-        background: var(--gradient-cyber);
+        background: var(--gradient-signal);
         margin: var(--space-md) auto 0;
         border-radius: 2px;
     }
@@ -26,14 +22,18 @@
 }
 
 .about-text {
+    padding: var(--space-xl);
+
     h3 {
-        color: var(--color-neon-cyan);
-        margin-bottom: var(--space-md);
+        font-family: var(--font-heading);
+        color: var(--accent-data);
+        margin: 0 0 var(--space-md);
     }
 
     p {
-        margin-bottom: var(--space-md);
+        margin: 0 0 var(--space-md);
         line-height: 1.8;
+        color: var(--ink-2);
     }
 }
 
@@ -46,109 +46,61 @@
 
 .skill-tag {
     padding: var(--space-xs) var(--space-md);
-    background: rgba(0, 243, 255, 0.1);
-    border: 1px solid var(--color-neon-cyan);
+    background: rgba(62, 214, 196, 0.1);
+    border: 1px solid var(--accent-data);
     border-radius: var(--radius-sm);
-    color: var(--color-neon-cyan);
+    color: var(--accent-data);
     font-family: var(--font-mono);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     transition: all var(--transition-normal);
 
     &:hover {
-        background: rgba(0, 243, 255, 0.2);
-        box-shadow: var(--glow-cyan);
+        background: rgba(62, 214, 196, 0.2);
+        box-shadow: var(--glow-data);
         transform: translateY(-2px);
     }
 }
 
 .about-visual {
     position: relative;
-    min-height: 400px;
+    min-height: 360px;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.neural-network {
-    display: flex;
-    gap: 80px;
-    align-items: center;
-    justify-content: center;
-    position: relative;
+.network-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
 
-.network-layer {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
+.network-line {
+    stroke: var(--accent-data);
+    stroke-width: 1;
+    opacity: 0.15;
 }
 
-.neuron {
-    width: 20px;
-    height: 20px;
-    background: var(--gradient-cyber);
-    border-radius: 50%;
-    box-shadow: var(--glow-cyan);
-    animation: pulse-glow 2s ease-in-out infinite;
-    animation-delay: calc(var(--i, 0) * 0.1s);
-    position: relative;
-
-    &::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 100%;
-        width: 80px;
-        height: 2px;
-        background: linear-gradient(90deg, var(--color-neon-cyan), transparent);
-        transform: translateY(-50%);
-        opacity: 0.3;
-    }
-
-    &:nth-child(1) {
-        --i: 1;
-    }
-
-    &:nth-child(2) {
-        --i: 2;
-    }
-
-    &:nth-child(3) {
-        --i: 3;
-    }
-
-    &:nth-child(4) {
-        --i: 4;
-    }
-
-    &:nth-child(5) {
-        --i: 5;
-    }
+.network-node {
+    fill: var(--accent-signal);
+    filter: drop-shadow(0 0 4px rgba(62, 214, 196, 0.6));
+    animation: node-breathe 3s ease-in-out infinite;
 }
 
-.network-layer:last-child .neuron::before {
-    display: none;
+@keyframes node-breathe {
+    0%, 100% { opacity: 0.55; }
+    50%      { opacity: 1; }
 }
 
 @media (max-width: 968px) {
     .about-content {
         grid-template-columns: 1fr;
-        gap: var(--space-2xl);
+        gap: var(--space-xl);
     }
 
-    .neural-network {
-        gap: 40px;
-        transform: scale(0.8);
-    }
-}
-
-@media (max-width: 768px) {
-    .neural-network {
-        gap: 30px;
-        transform: scale(0.6);
-    }
-
-    .neuron::before {
-        width: 40px;
+    .about-visual {
+        min-height: 260px;
+        order: -1;
     }
 }

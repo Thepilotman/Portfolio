@@ -17,6 +17,7 @@ interface Skill {
 export class SkillsComponent {
   skills: Skill[] = [
     { name: 'Python', level: 95, category: 'Languages', icon: '🐍' },
+    { name: 'AngularJs', level: 80, category: 'Languages', icon: '🅰️' },
     { name: 'TensorFlow', level: 90, category: 'Frameworks', icon: '🔥' },
     { name: 'PyTorch', level: 88, category: 'Frameworks', icon: '⚡' },
     { name: 'Machine Learning', level: 92, category: 'AI/ML', icon: '🤖' },
